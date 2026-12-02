@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenThermalTariff — Central Chiller Economic & Tariff Allocation Framework</title>
+    <meta name="description" content="Open-Source Thermodynamic-Economic Allocation Framework for Centralized Chiller Plant Operations in Multi-Tenant Commercial Buildings. Mitigating the Denominator Fallacy.">
+    <style>
+        :root {
+            --primary: #1B365D;
+            --primary-light: #2E5B88;
+            --accent: #008080;
+            --accent-hover: #006666;
+            --bg: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            --border-focus: #3B82F6;
+            --danger: #DC2626;
+            --danger-bg: #FEF2F2;
+            --success: #16A34A;
+            --success-bg: #F0FDF4;
+            --input-bg: #F1F5F9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: #FFFFFF;
+            padding: 32px 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .currency-selector-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .currency-selector-box select {
+            background: #FFFFFF;
+            color: var(--primary);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            max-width: 900px;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: none;
+        }
+
+        .btn-light {
+            background: #FFFFFF;
+            color: var(--primary);
+        }
+        .btn-light:hover {
+            background: #E2E8F0;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 20px 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .grid-kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .kpi-card {
+            background: #F8FAFC;
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 14px 16px;
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .kpi-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+
+        .kpi-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .input-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="number"], select.form-select {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        input[type="number"]:focus, select.form-select:focus {
+            border-color: var(--border-focus);
+            background: #FFFFFF;
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            pointer-events: none;
+            font-weight: 600;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            grid-column: 1 / -1;
+            background: #F1F5F9;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-top: 6px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: #CBD5E1;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Comparison Table */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: #FFFFFF;
+            padding: 12px 14px;
+            font-weight: 600;
+            border: 1px solid var(--primary-light);
+        }
+
+        td {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+        }
+
+        tr:nth-child(even) {
+            background-color: #F8FAFC;
+        }
+
+        tr:hover {
+            background-color: #F1F5F9;
+        }
+
+        .col-highlight {
+            background-color: #F0FDF4 !important;
+            font-weight: 600;
+        }
+
+        .col-danger {
+            background-color: #FEF2F2 !important;
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .badge-danger {
+            display: inline-block;
+            background: #FEE2E2;
+            color: #991B1B;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-success {
+            display: inline-block;
+            background: #DCFCE7;
+            color: #166534;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .footer {
+            max-width: 1200px;
+            margin: 20px auto 0;
+            padding: 0 16px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.4rem;
+            }
+            .grid-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-container">
+        <div class="header-top">
+            <span class="header-badge">Open-Source Research Framework</span>
+            <div class="currency-selector-box">
+                <label for="currencySelect" style="color: #fff; font-size: 0.8rem;">Display Currency:</label>
+                <select id="currencySelect" onchange="updateCurrency()">
+                    <option value="USD" selected>USD ($)</option>
+                    <option value="SAR">SAR (ر.س)</option>
+                    <option value="AED">AED (د.إ)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                </select>
+            </div>
+        </div>
+        <h1>Central Chiller Plant Economic Model & Tenant Cooling Tariff Framework</h1>
+        <p class="subtitle">
+            A thermodynamic-economic allocation framework for shared central chillers and district cooling systems in multi-tenant commercial facilities. 
+            Mitigating the Denominator Fallacy and modeling dynamic utility electricity indexation.
+        </p>
+        <div class="action-bar">
+            <a href="templates/Generic_Chiller_Economic_Model.xlsx" class="btn btn-light" download>
+                📥 Download Excel Model (.xlsx)
+            </a>
+            <a href="docs/A_Thermodynamic_Economic_Allocation_Framework_for_Centralized_Chillers.pdf" class="btn btn-outline" target="_blank">
+                📄 Read Whitepaper (PDF)
+            </a>
+            <a href="https://github.com/wabdelgilil/open-thermal-tariff" class="btn btn-outline" target="_blank">
+                ⭐ GitHub Repository
+            </a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- Section 1: Executive KPI Radar -->
+    <div class="grid-kpis">
+        <div class="kpi-card">
+            <div class="kpi-title">Annual Load Factor (ALF)</div>
+            <div class="kpi-value" id="kpiAlf">25.0%</div>
+            <div class="kpi-sub" id="kpiDeliveredKwh">7,701,908 kWh_th delivered</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Effective Plant Power</div>
+            <div class="kpi-value" id="kpiPlantKw">0.900 kW/TR</div>
+            <div class="kpi-sub" id="kpiSystemCop">Plant System COP: 3.91</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Pass-Through Sensitivity (ξ_elec)</div>
+            <div class="kpi-value" id="kpiXi">0.2559</div>
+            <div class="kpi-sub">kWh_e electricity per kWh_th thermal</div>
+        </div>
+        <div class="kpi-card" style="border-left-color: var(--danger);">
+            <div class="kpi-title">Consultant Model Cash Deficit</div>
+            <div class="kpi-value" id="kpiCashDeficit" style="color: var(--danger);">-81,205 <span class="curr-unit">USD</span></div>
+            <div class="kpi-sub">Direct out-of-pocket cash loss on utilities</div>
+        </div>
+    </div>
+
+    <!-- Section 2: Interactive Plant Input Parameters -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">⚙️ Central Plant Engineering & Financial Inputs</div>
+                <div class="card-desc">Adjust plant parameters to evaluate tariffs and financial performance in real time</div>
+            </div>
+            <button class="btn btn-light" onclick="resetDefaults()" style="font-size: 0.75rem; border: 1px solid var(--border);">Reset Defaults</button>
+        </div>
+        <div class="grid-inputs">
+            <div class="form-group">
+                <label for="inputCapacity">Installed Capacity</label>
+                <div class="input-wrap">
+                    <input type="number" id="inputCapacity" value="1000" step="50" oninput="calculateModel()">
+                    <span class="input-unit">TR</span>
+                </div>
+                <span class="input-hint">Total nominal nameplate rating</span>
+            </div>
+            <div class="form-group">
+                <label for="inputPeakLoad">Peak Coincident Load</label>
+                <div class="input-wrap">
+                    <input type="number" id="inputPeakLoad" value="850" step="25" oninput="calculateModel()">
+                    <span class="input-unit">TR</span>
+                </div>
+                <span class="input-hint">Maximum design building load</span>
+            </div>
+            <div class="form-group">
+                <label for="inputCompressorKw">Chiller Compressor Specific Power</label>
+                <div class="input-wrap">
+                    <input type="number" id="inputCompressorKw" value="0.720" step="0.01" oninput="calculateModel()">
+                    <span class="input-unit">kW/TR</span>
+                </div>
+                <span class="input-hint">AHRI certified rating (COP 4.88)</span>
+            </div>
+            <div class="form-group">
+                <label for="inputAuxMultiplier">Auxiliary Power Multiplier (ψ)</label>
+                <div class="input-wrap">
+                    <input type="number" id="inputAuxMultiplier" value="1.250" step="0.01" oninput="calculateModel()">
+                    <span class="input-unit">Ratio</span>
+                </div>
+                <span class="input-hint">+25% for distribution pumps & towers</span>
+            </div>
+            <div class="form-group">
+                <label for="inputElecTariff">Grid Electricity Tariff</label>
+                <div class="input-wrap">
+                    <input type="number" id="inputElecTariff" value="0.0850" step="0.005" oninput="calculateModel()">
+                    <span class="input-unit curr-kwh">USD/kWh_e</span>
+                </div>
+                <span class="input-hint">Utility electricity purchase rate</span>
+            </div>
+            <div class="form-group">
+                <label for="inputCapex">Total Plant Capital Expenditure</label>
+                <div class="input-wrap">
+                    <input type="number" id="inputCapex" value="3200000" step="50000" oninput="calculateModel()">
+                    <span class="input-unit curr-unit">USD</span>
+                </div>
+                <span class="input-hint">Chillers, piping, towers & pumps</span>
+            </div>
+            <div class="form-group">
+                <label for="inputFixedOpex">Annual Fixed OPEX</label>
+                <div class="input-wrap">
+                    <input type="number" id="inputFixedOpex" value="145000" step="5000" oninput="calculateModel()">
+                    <span class="input-unit curr-unit">USD/yr</span>
+                </div>
+                <span class="input-hint">Preventive SLAs, operators & insurance</span>
+            </div>
+            <div class="form-group">
+                <label for="inputWacc">Cost of Capital (WACC)</label>
+                <div class="input-wrap">
+                    <input type="number" id="inputWacc" value="6.0" step="0.5" oninput="calculateModel()">
+                    <span class="input-unit">%</span>
+                </div>
+                <span class="input-hint">Amortization discount rate</span>
+            </div>
+
+            <!-- Dynamic ALF Slider -->
+            <div class="slider-group">
+                <div class="slider-header">
+                    <label for="inputAlfSlider" style="font-size: 0.9rem;">Annual Load Factor (ALF): <span id="alfSliderVal" style="color: var(--primary); font-weight: 700;">25.0%</span></label>
+                    <span class="input-hint">Commercial buildings operate at 20% – 32% ALF (Warm/Subtropical Climates)</span>
+                </div>
+                <input type="range" id="inputAlfSlider" min="15.0" max="45.0" step="0.5" value="25.0" oninput="syncAlfSlider(this.value)">
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: Comparative Tariff Architecture Table -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">📊 Tariff Models & Financial Cost Recovery Comparison</div>
+                <div class="card-desc">Comparative audit proving the Denominator Fallacy deficit versus equitable two-part and flat rate recovery</div>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 32%;">Evaluation Metric</th>
+                        <th style="width: 22%;">Model A: Flawed Consultant Model</th>
+                        <th style="width: 23%;">Model B: Proposed Single Flat Rate</th>
+                        <th style="width: 23%;">Model C: Proposed Decoupled Two-Part</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Capacity Charge (CC)</strong></td>
+                        <td>0.00 <span class="curr-tr">USD/TR-mo</span></td>
+                        <td>0.00 <span class="curr-tr">USD/TR-mo</span></td>
+                        <td class="col-highlight"><strong id="m3Cc">41.57</strong> <span class="curr-tr">USD/TR-mo</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Volumetric Consumption Charge (VC)</strong></td>
+                        <td class="col-danger"><strong id="m1Vc">0.0318</strong> <span class="curr-kwh-th">USD/kWh_th</span></td>
+                        <td><strong id="m2Vc">0.0813</strong> <span class="curr-kwh-th">USD/kWh_th</span></td>
+                        <td class="col-highlight"><strong id="m3Vc">0.0236</strong> <span class="curr-kwh-th">USD/kWh_th</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Effective Unit Tariff per Delivered kWh_th</strong></td>
+                        <td><span id="m1Eff">0.0318</span> <span class="curr-kwh-th">USD/kWh_th</span></td>
+                        <td><span id="m2Eff">0.0813</span> <span class="curr-kwh-th">USD/kWh_th</span></td>
+                        <td class="col-highlight"><span id="m3Eff">0.0813</span> <span class="curr-kwh-th">USD/kWh_th</span></td>
+                    </tr>
+                    <tr>
+                        <td>Annual Capacity Charge Revenue</td>
+                        <td>0.00 <span class="curr-unit">USD</span></td>
+                        <td>0.00 <span class="curr-unit">USD</span></td>
+                        <td class="col-highlight"><span id="m3CapRev">423,990</span> <span class="curr-unit">USD</span></td>
+                    </tr>
+                    <tr>
+                        <td>Annual Volumetric Consumption Revenue</td>
+                        <td><span id="m1VolRev">245,193</span> <span class="curr-unit">USD</span></td>
+                        <td><span id="m2VolRev">626,060</span> <span class="curr-unit">USD</span></td>
+                        <td class="col-highlight"><span id="m3VolRev">181,708</span> <span class="curr-unit">USD</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total Annual Revenue Collected</strong></td>
+                        <td><strong><span id="m1TotRev">245,193</span> <span class="curr-unit">USD</span></strong></td>
+                        <td><strong><span id="m2TotRev">626,060</span> <span class="curr-unit">USD</span></strong></td>
+                        <td class="col-highlight"><strong><span id="m3TotRev">625,698</span> <span class="curr-unit">USD</span></strong></td>
+                    </tr>
+                    <tr>
+                        <td>Actual Total Incurred Plant Cost (CAPEX + OPEX)</td>
+                        <td><span class="actual-cost">626,060</span> <span class="curr-unit">USD</span></td>
+                        <td><span class="actual-cost">626,060</span> <span class="curr-unit">USD</span></td>
+                        <td><span class="actual-cost">626,060</span> <span class="curr-unit">USD</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Net Annual Operational Surplus / (Deficit)</strong></td>
+                        <td class="col-danger"><strong><span id="m1NetDef">-380,868</span> <span class="curr-unit">USD</span></strong> <span class="badge-danger">Deficit</span></td>
+                        <td><strong>0.00 <span class="curr-unit">USD</span></strong> <span class="badge-success">100% Breakeven</span></td>
+                        <td class="col-highlight"><strong>0.00 <span class="curr-unit">USD</span></strong> <span class="badge-success">100% Reconciled</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Direct Cash Operating Deficit (Utilities & Maintenance)</strong></td>
+                        <td class="col-danger"><strong><span id="m1CashDef">-81,205</span> <span class="curr-unit">USD</span></strong></td>
+                        <td><strong>0.00 <span class="curr-unit">USD</span></strong></td>
+                        <td class="col-highlight"><strong>0.00 <span class="curr-unit">USD</span></strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Section 4: Dynamic Electricity Escalation Simulator -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">⚡ Dynamic Electricity Rate Escalation Simulator</div>
+                <div class="card-desc">Simulate municipal utility electricity price adjustments and verify zero operator cash variance via closed-form indexation</div>
+            </div>
+        </div>
+        <div class="grid-inputs" style="align-items: center;">
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="escalationSlider">Simulated Utility Electricity Tariff: <span id="simElecVal" style="color: var(--primary); font-weight: 700;">0.0903 USD/kWh_e</span> (<span id="simElecDelta">+6.27%</span>)</label>
+                <input type="range" id="escalationSlider" min="0.0500" max="0.1400" step="0.0025" value="0.0903" oninput="simulateEscalation(this.value)">
+            </div>
+        </div>
+        <div class="grid-kpis" style="margin-top: 14px;">
+            <div class="kpi-card">
+                <div class="kpi-title">Utility Price Delta (ΔP)</div>
+                <div class="kpi-value" id="kpiDeltaP">+0.0053</div>
+                <div class="kpi-sub curr-kwh">USD/kWh_e</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Automatic Thermal Escalation (ΔT)</div>
+                <div class="kpi-value" id="kpiDeltaT" style="color: var(--accent);">+0.00136</div>
+                <div class="kpi-sub curr-kwh-th">ΔT = ΔP × ξ_elec</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Additional Utility Power Bill</div>
+                <div class="kpi-value" id="kpiDeltaBill">+10,511 <span class="curr-unit">USD</span></div>
+                <div class="kpi-sub">Total annual power increase</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: var(--success);">
+                <div class="kpi-title">Net Variance on Landlord</div>
+                <div class="kpi-value" id="kpiNetVariance" style="color: var(--success);">0.00 <span class="curr-unit">USD</span></div>
+                <div class="kpi-sub">Verified: Zero Deficit & Zero Windfall</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="footer">
+    <p>OpenThermalTariff Framework is an open-access research initiative licensed under Creative Commons CC BY 4.0 and MIT License.</p>
+    <p>Authored by Wael Abdelgilil — Facilities & Energy Systems Engineering. Hosted on <a href="https://github.com/wabdelgilil/open-thermal-tariff" target="_blank">GitHub</a>.</p>
+</div>
+
+<script>
+    const THERMAL_KW_PER_TR = 3.5168528;
+    let currentCurrency = "USD";
+
+    function updateCurrency() {
+        currentCurrency = document.getElementById("currencySelect").value;
+        const curUnits = document.querySelectorAll(".curr-unit");
+        curUnits.forEach(el => el.textContent = currentCurrency);
+
+        const curKwh = document.querySelectorAll(".curr-kwh");
+        curKwh.forEach(el => el.textContent = currentCurrency + "/kWh_e");
+
+        const curKwhTh = document.querySelectorAll(".curr-kwh-th");
+        curKwhTh.forEach(el => el.textContent = currentCurrency + "/kWh_th");
+
+        const curTr = document.querySelectorAll(".curr-tr");
+        curTr.forEach(el => el.textContent = currentCurrency + "/TR-mo");
+
+        calculateModel();
+    }
+
+    function syncAlfSlider(val) {
+        document.getElementById("alfSliderVal").textContent = parseFloat(val).toFixed(1) + "%";
+        calculateModel();
+    }
+
+    function resetDefaults() {
+        document.getElementById("inputCapacity").value = 1000;
+        document.getElementById("inputPeakLoad").value = 850;
+        document.getElementById("inputCompressorKw").value = 0.720;
+        document.getElementById("inputAuxMultiplier").value = 1.250;
+        document.getElementById("inputElecTariff").value = 0.0850;
+        document.getElementById("inputCapex").value = 3200000;
+        document.getElementById("inputFixedOpex").value = 145000;
+        document.getElementById("inputWacc").value = 6.0;
+        document.getElementById("inputAlfSlider").value = 25.0;
+        document.getElementById("alfSliderVal").textContent = "25.0%";
+        calculateModel();
+    }
+
+    function calculateModel() {
+        const capTr = parseFloat(document.getElementById("inputCapacity").value) || 1000;
+        const peakTr = parseFloat(document.getElementById("inputPeakLoad").value) || 850;
+        const compKw = parseFloat(document.getElementById("inputCompressorKw").value) || 0.720;
+        const aux = parseFloat(document.getElementById("inputAuxMultiplier").value) || 1.250;
+        const pElec = parseFloat(document.getElementById("inputElecTariff").value) || 0.0850;
+        const capex = parseFloat(document.getElementById("inputCapex").value) || 3200000;
+        const fixedOpex = parseFloat(document.getElementById("inputFixedOpex").value) || 145000;
+        const wacc = (parseFloat(document.getElementById("inputWacc").value) || 6.0) / 100.0;
+        const alf = (parseFloat(document.getElementById("inputAlfSlider").value) || 25.0) / 100.0;
+
+        // Thermodynamic Properties
+        const plantKw = compKw * aux;
+        const systemCop = THERMAL_KW_PER_TR / plantKw;
+        const xi = plantKw / THERMAL_KW_PER_TR;
+
+        // Energy Volumes
+        const theoreticalMaxKwhTh = capTr * 8760 * THERMAL_KW_PER_TR;
+        const deliveredKwhTh = theoreticalMaxKwhTh * alf;
+        const deliveredTonHours = deliveredKwhTh / THERMAL_KW_PER_TR;
+        const plantTotalKwhE = deliveredTonHours * plantKw;
+
+        // Financials: Weighted Capital Recovery Factor (CRF) over 20 years
+        const nYears = 20;
+        const crf = (wacc * Math.pow(1 + wacc, nYears)) / (Math.pow(1 + wacc, nYears) - 1);
+        const annualCapex = capex * crf;
+
+        // Variable OPEX
+        const annualElecBill = plantTotalKwhE * pElec;
+        const annualWaterChem = deliveredKwhTh * 0.0018;
+        const varOpex = annualElecBill + annualWaterChem;
+        const totalIncurredCost = annualCapex + fixedOpex + varOpex;
+
+        // Update KPIs
+        document.getElementById("kpiAlf").textContent = (alf * 100).toFixed(1) + "%";
+        document.getElementById("kpiDeliveredKwh").textContent = Math.round(deliveredKwhTh).toLocaleString() + " kWh_th delivered";
+        document.getElementById("kpiPlantKw").textContent = plantKw.toFixed(3) + " kW/TR";
+        document.getElementById("kpiSystemCop").textContent = "Plant System COP: " + systemCop.toFixed(2);
+        document.getElementById("kpiXi").textContent = xi.toFixed(4);
+
+        // Model A: Flawed Consultant Model
+        const varOpexFlawed = (theoreticalMaxKwhTh / THERMAL_KW_PER_TR) * compKw * pElec;
+        const modelAUnitRate = (annualCapex + fixedOpex + varOpexFlawed) / theoreticalMaxKwhTh;
+        const modelATotRev = modelAUnitRate * deliveredKwhTh;
+        const modelANetDef = modelATotRev - totalIncurredCost;
+        const modelACashDef = modelATotRev - (fixedOpex + varOpex);
+
+        document.getElementById("kpiCashDeficit").innerHTML = Math.round(modelACashDef).toLocaleString() + ' <span class="curr-unit">' + currentCurrency + '</span>';
+
+        // Model B: Proposed Single Flat All-In Rate
+        const modelBUnitRate = totalIncurredCost / deliveredKwhTh;
+        const modelBTotRev = modelBUnitRate * deliveredKwhTh;
+
+        // Model C: Proposed Decoupled Two-Part Tariff
+        const modelCCapCharge = (annualCapex + fixedOpex) / (12 * peakTr);
+        const modelCVolRate = varOpex / deliveredKwhTh;
+        const modelCCapRev = modelCCapCharge * 12 * peakTr;
+        const modelCVolRev = modelCVolRate * deliveredKwhTh;
+        const modelCTotRev = modelCCapRev + modelCVolRev;
+
+        // Populate Table
+        document.getElementById("m1Vc").textContent = modelAUnitRate.toFixed(4);
+        document.getElementById("m1Eff").textContent = modelAUnitRate.toFixed(4);
+        document.getElementById("m1VolRev").textContent = Math.round(modelATotRev).toLocaleString();
+        document.getElementById("m1TotRev").textContent = Math.round(modelATotRev).toLocaleString();
+        document.getElementById("m1NetDef").textContent = Math.round(modelANetDef).toLocaleString();
+        document.getElementById("m1CashDef").textContent = Math.round(modelACashDef).toLocaleString();
+
+        document.getElementById("m2Vc").textContent = modelBUnitRate.toFixed(4);
+        document.getElementById("m2Eff").textContent = modelBUnitRate.toFixed(4);
+        document.getElementById("m2VolRev").textContent = Math.round(modelBTotRev).toLocaleString();
+        document.getElementById("m2TotRev").textContent = Math.round(modelBTotRev).toLocaleString();
+
+        document.getElementById("m3Cc").textContent = modelCCapCharge.toFixed(2);
+        document.getElementById("m3Vc").textContent = modelCVolRate.toFixed(4);
+        document.getElementById("m3Eff").textContent = modelBUnitRate.toFixed(4);
+        document.getElementById("m3CapRev").textContent = Math.round(modelCCapRev).toLocaleString();
+        document.getElementById("m3VolRev").textContent = Math.round(modelCVolRev).toLocaleString();
+        document.getElementById("m3TotRev").textContent = Math.round(modelCTotRev).toLocaleString();
+
+        const costEls = document.querySelectorAll(".actual-cost");
+        costEls.forEach(el => el.textContent = Math.round(totalIncurredCost).toLocaleString());
+
+        // Update Escalation Simulator
+        simulateEscalation(document.getElementById("escalationSlider").value);
+    }
+
+    function simulateEscalation(newP) {
+        newP = parseFloat(newP);
+        const baseP = parseFloat(document.getElementById("inputElecTariff").value) || 0.0850;
+        const compKw = parseFloat(document.getElementById("inputCompressorKw").value) || 0.720;
+        const aux = parseFloat(document.getElementById("inputAuxMultiplier").value) || 1.250;
+        const capTr = parseFloat(document.getElementById("inputCapacity").value) || 1000;
+        const alf = (parseFloat(document.getElementById("inputAlfSlider").value) || 25.0) / 100.0;
+
+        const plantKw = compKw * aux;
+        const xi = plantKw / THERMAL_KW_PER_TR;
+        const theoreticalMaxKwhTh = capTr * 8760 * THERMAL_KW_PER_TR;
+        const deliveredKwhTh = theoreticalMaxKwhTh * alf;
+        const plantTotalKwhE = (deliveredKwhTh / THERMAL_KW_PER_TR) * plantKw;
+
+        const deltaP = newP - baseP;
+        const deltaT = deltaP * xi;
+        const deltaBill = deltaP * plantTotalKwhE;
+        const deltaRev = deltaT * deliveredKwhTh;
+        const netVar = deltaRev - deltaBill;
+
+        const pctChange = ((deltaP / baseP) * 100).toFixed(1);
+        const sign = deltaP >= 0 ? "+" : "";
+
+        document.getElementById("simElecVal").textContent = newP.toFixed(4) + " " + currentCurrency + "/kWh_e";
+        document.getElementById("simElecDelta").textContent = sign + pctChange + "%";
+        document.getElementById("kpiDeltaP").textContent = sign + deltaP.toFixed(4);
+        document.getElementById("kpiDeltaT").textContent = sign + deltaT.toFixed(5);
+        document.getElementById("kpiDeltaBill").innerHTML = sign + Math.round(deltaBill).toLocaleString() + ' <span class="curr-unit">' + currentCurrency + '</span>';
+        document.getElementById("kpiNetVariance").innerHTML = "0.00 " + '<span class="curr-unit">' + currentCurrency + '</span>';
+    }
+
+    // Initialize on load
+    window.addEventListener("DOMContentLoaded", () => {
+        calculateModel();
+    });
+</script>
+
+</body>
+</html>
