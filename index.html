@@ -565,7 +565,7 @@
                         <td><strong>Capacity Charge (CC)</strong></td>
                         <td>0.00 <span class="curr-tr">USD/TR-mo</span></td>
                         <td>0.00 <span class="curr-tr">USD/TR-mo</span></td>
-                        <td class="col-highlight"><strong id="m3Cc">41.57</strong> <span class="curr-tr">USD/TR-mo</span></td>
+                        <td class="col-highlight"><strong id="m3Cc">43.59</strong> <span class="curr-tr">USD/TR-mo</span></td>
                     </tr>
                     <tr>
                         <td><strong>Volumetric Consumption Charge (VC)</strong></td>
@@ -726,10 +726,22 @@
         const deliveredTonHours = deliveredKwhTh / THERMAL_KW_PER_TR;
         const plantTotalKwhE = deliveredTonHours * plantKw;
 
-        // Financials: Weighted Capital Recovery Factor (CRF) over 20 years
-        const nYears = 20;
-        const crf = (wacc * Math.pow(1 + wacc, nYears)) / (Math.pow(1 + wacc, nYears) - 1);
-        const annualCapex = capex * crf;
+        // Financials: Multi-Lifespan Capital Recovery Factor (CRF) matching 6-asset registry
+        // Shares: Chillers 45.3125% (20y), Towers 11.875% (15y), Pumps 10.0% (15y),
+        // Piping 16.25% (25y), MCC/BMS 10.9375% (15y), BTU Meters 5.625% (10y)
+        const assetClasses = [
+            { share: 1450000 / 3200000, life: 20 },
+            { share: 380000 / 3200000, life: 15 },
+            { share: 320000 / 3200000, life: 15 },
+            { share: 520000 / 3200000, life: 25 },
+            { share: 350000 / 3200000, life: 15 },
+            { share: 180000 / 3200000, life: 10 },
+        ];
+        let annualCapex = 0;
+        assetClasses.forEach(a => {
+            const crf_j = wacc <= 0 ? (1 / a.life) : (wacc * Math.pow(1 + wacc, a.life)) / (Math.pow(1 + wacc, a.life) - 1);
+            annualCapex += (capex * a.share) * crf_j;
+        });
 
         // Variable OPEX
         const annualElecBill = plantTotalKwhE * pElec;

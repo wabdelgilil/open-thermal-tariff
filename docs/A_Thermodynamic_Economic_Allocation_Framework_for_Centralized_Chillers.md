@@ -2,6 +2,7 @@
 
 **Author:** Wael Abdelgilil (Facilities & Energy Systems Engineering)  
 **Repository:** https://github.com/wabdelgilil/open-thermal-tariff  
+**Interactive Calculator:** https://wabdelgilil.github.io/open-thermal-tariff/  
 **Classification:** Building Energy Economics | District Energy | HVAC Systems  
 **License:** Creative Commons Attribution 4.0 International (CC BY 4.0)  
 
@@ -9,17 +10,17 @@
 
 ## Abstract
 
-Centralized chilled water plants serving multi-tenant commercial and mixed-use properties represent an optimal thermodynamic approach to urban cooling. However, commercial tenant cost-allocation models frequently fail to reflect the real thermodynamic and economic behavior of these systems, creating structural financial deficits for facility operators and contentious disputes with commercial tenants. 
+Centralized chilled water plants serving multi-tenant commercial and mixed-use properties represent an optimal thermodynamic approach to urban cooling. However, commercial tenant cost-allocation models frequently fail to reflect the real thermodynamic and economic behavior of these systems, creating structural financial deficits for facility operators and contentious disputes with commercial tenants.
 
 This paper investigates the primary analytical defect pervasive in commercial cooling cost models—termed herein the **"Denominator Fallacy"**—wherein fixed capital recovery charges and plant overhead costs are divided by theoretical full-load nameplate capacity operating continuously (8,760 hours/year at 100% load), rather than actual delivered annual thermal energy governed by realistic Annual Load Factors (typically 20% to 32% in warm and subtropical climates). Furthermore, conventional consultant models systematically omit auxiliary balance-of-plant electrical consumption (primary and secondary distribution pumping, cooling tower fans, condenser water loops, and chemical water treatment), which routinely constitute an additional 18% to 28% above chiller compressor power.
 
 To resolve these defects, we develop an integrated, open-access **Thermodynamic-Economic Allocation Framework**. The framework couples:
-1. **A Discrete Engineering Annual Load Factor (ALF) Formulation:** Establishing a month-by-month calendar and temperature-bin calculation methodology reflecting realistic commercial occupancy schedules;
-2. **Dynamic Part-Load and Ambient-Degraded Efficiency Modeling:** Accounting for the severe degradation of chiller Coefficient of Performance (COP) and compressor $kW/\text{TR}$ under extreme summer ambient conditions, coupled with balance-of-plant auxiliary multipliers;
-3. **Decoupled Two-Part Tariff Architecture:** Separating Capital Recovery Factor ($CRF$) amortizations and fixed operational expenses from volumetric energy consumption charges;
+1. **A Discrete Engineering Annual Load Factor (ALF) Formulation:** Establishing a month-by-month calendar and load-ratio methodology reflecting realistic commercial occupancy schedules;
+2. **Dynamic Part-Load and Ambient-Degraded Efficiency Modeling:** Accounting for seasonal and high-ambient compressor specific power ($kW_{\text{e}}/\text{TR}$) coupled with a balance-of-plant auxiliary power multiplier ($\psi_{\text{plant}}$);
+3. **Decoupled Two-Part Tariff Architecture:** Separating multi-lifespan Capital Recovery Factor ($\text{CRF}$) amortizations and fixed operational expenses from volumetric energy consumption charges;
 4. **Dynamic Electricity Tariff Indexation & Escalation Formulation:** Formulating an exact, closed-form thermodynamic pass-through sensitivity coefficient ($\xi_{\text{elec}}$) that automatically adjusts cooling tariffs with fluctuating utility power rates, guaranteeing zero cash deficit without contract renegotiation.
 
-The model is demonstrated on a synthetic benchmark 1,000-ton refrigeration (TR) multi-tenant commercial plant. Numerical simulation demonstrates that conventional consultant models underprice thermal energy by 42.1% to 58.1%, generating an operational cash deficit that threatens plant maintenance integrity. The proposed framework reconciles thermodynamic realities with equitable, transparent, and auditable tenant billing.
+The model is demonstrated on a synthetic benchmark 1,000-ton refrigeration (TR) multi-tenant commercial plant. Numerical simulation demonstrates that conventional consultant models underprice thermal energy by **60.8%** ($0.0318 vs. $0.0813 per $\text{kWh}_{\text{th}}$), recovering only **39.16%** of total costs and generating an immediate out-of-pocket cash deficit of **-$81,205/year** on direct utilities and maintenance alone. The proposed framework reconciles thermodynamic realities with equitable, transparent, and fully auditable tenant billing.
 
 **Keywords:** District Cooling, Sub-metering, Chiller Plant Economics, Tenant Cost Allocation, Denominator Fallacy, Annual Load Factor (ALF), Auxiliary Power Multiplier, Electricity Tariff Indexation, Building Energy Modeling.
 
@@ -40,7 +41,7 @@ flowchart LR
 ```
 
 When landlords and tenants negotiate cooling tariffs, commercial valuation models prepared by external engineering consultants frequently exhibit severe mathematical and thermodynamic distortions. These distortions almost universally understate the true cost of delivered chilled water, leading to scenarios where:
-* The landlord incurs an unavoidable out-of-pocket operational cash deficit solely to settle primary electricity bills with the municipal utility;
+* The landlord incurs an unavoidable out-of-pocket operational cash deficit solely to settle primary electricity bills and routine maintenance contracts;
 * Capital replacement reserves are completely depleted, deferring necessary plant overhauls and accelerating equipment degradation;
 * Contractual impasses arise whenever utility electricity rates increase, due to the lack of an objective, verified indexation mechanism.
 
@@ -54,41 +55,41 @@ Empirical audits of commercial building chilled water tariffs reveal two catastr
 
 ### 2.1. The Denominator Fallacy (Nameplate vs. Delivered Energy)
 
-The most destructive error in cooling cost modeling occurs in the mathematical derivation of unit capacity charges. Analysts frequently compute the unit cost of cooling by dividing the total annual cost of the plant (capital amortization plus annual operating expenses) by the theoretical maximum annual energy output of the installed chillers:
+The most destructive error in cooling cost modeling occurs in the mathematical derivation of unit capacity charges. Analysts frequently compute the unit cost of cooling by dividing total annual plant expenses (capital amortization plus annual operating expenses) by the theoretical maximum annual energy output of the installed chillers:
 
-$$\text{Theoretical Annual Output}_{\text{flawed}} = \text{Cap}_{\text{nominal}} \times 8,760 \text{ hours/year} \times 3.51685 \frac{\text{kWh}_{\text{th}}}{\text{TR-h}} \tag{1}$$
+$$\text{Theoretical Annual Output}_{\text{flawed}} = \text{Cap}_{\text{nominal}} \times 8,760 \text{ hours/year} \times 3.5168528 \frac{\text{kWh}_{\text{th}}}{\text{TR-h}} \tag{1}$$
 
-Where $\text{Cap}_{\text{nominal}}$ is the aggregate rated nameplate capacity of the chiller plant in Tons of Refrigeration (TR), and $3.51685$ is the physical conversion factor from Ton-Hours to kilowatt-hours thermal ($\text{kWh}_{\text{th}}$).
+Where $\text{Cap}_{\text{nominal}}$ is the aggregate rated duty capacity of the chiller plant in Tons of Refrigeration (TR), and $3.5168528$ is the exact physical conversion factor from Ton-Hours to kilowatt-hours thermal ($\text{kWh}_{\text{th}}$).
 
-This calculation presumes that every installed chiller operates at 100% capacity, 24 hours per day, 365 days per year (an Annual Load Factor of 100%). In real-world commercial buildings, actual cooling demand is constrained by:
-1. **Diurnal and Operational Schedules:** Commercial offices operate primarily during business hours (typically 2,500 to 3,500 occupied hours annually); night and weekend loads drop to base parasitic levels (server rooms, security, base ventilation).
-2. **Seasonal Climate Variations:** Ambient wet-bulb and dry-bulb temperatures fluctuate significantly between summer peak months and winter baseload periods.
-3. **Engineering Redundancy ($N+1$ Configuration):** Central plants are designed with standby equipment (e.g., three 350-TR or 500-TR chillers installed to serve an 1,000-TR peak load under an $N+1$ resilience strategy). Standby units never run concurrently under design conditions.
+This calculation presumes that every installed chiller operates at 100% capacity, 24 hours per day, 365 days per year (an Annual Load Factor of 100%). In real-world commercial buildings, actual cooling demand is bounded by:
+1. **Diurnal and Operational Schedules:** Commercial offices operate primarily during occupied business hours (typically 3,000 to 4,800 operating hours annually); night and weekend loads drop to minimal baseload levels (server rooms, security, core ventilation).
+2. **Seasonal Climate Variations:** Ambient dry-bulb and wet-bulb temperatures fluctuate significantly between summer peak months and winter baseload periods.
+3. **Design Safety Margin & Diversity:** Central plants are sized for coincident peak summer design loads plus safety margin (e.g., 1,000 TR nominal duty capacity serving an 850 TR peak coincident building load, with optional $N+1$ standby capacity held in reserve).
 
 Consequently, the realistic **Annual Load Factor (ALF)** of commercial facilities in warm, subtropical, and arid climates rarely exceeds 20% to 32%:
 
 $$\text{ALF} = \frac{\int_{0}^{8760} Q_{\text{cooling}}(t) \, dt}{\text{Cap}_{\text{nominal}} \times 8,760} \in [0.20, \, 0.32] \tag{2}$$
 
-When Equation (1) is used as the denominator to establish a unit tariff per $\text{kWh}_{\text{th}}$, the denominator is artificially inflated by a factor of $3.1\times$ to $5.0\times$. Consequently, the resulting fixed-cost-per-unit is deflated to a fraction of its true value. When tenants consume their actual volume during the year, the revenue generated recovers only 20% to 32% of the plant's fixed overhead, leaving an unbridgeable 68% to 80% capital deficit.
+When Equation (1) is used as the denominator to establish a unit tariff per $\text{kWh}_{\text{th}}$, the denominator is artificially inflated by a factor of $3.1\times$ to $5.0\times$. Consequently, the resulting fixed-cost-per-unit is deflated to a fraction of its true value. When tenants consume their actual annual volume, collected revenue recovers only 20% to 32% of the plant's fixed overhead, leaving an unbridgeable 68% to 80% capital deficit.
 
 ```mermaid
 xychart-beta
     title "Theoretical Nameplate vs. Realistic Annual Delivered Thermal Energy (MWh_th)"
-    x-axis ["Theoretical 100% ALF", "Realistic Peak Climate (30% ALF)", "Realistic Moderate Climate (22% ALF)"]
+    x-axis ["Theoretical 100% ALF", "Benchmark Plant (25% ALF)", "Moderate Climate (20% ALF)"]
     y-axis "Annual Output (MWh_th)" 0 --> 35000
-    bar [30807, 9242, 6778]
+    bar [30808, 7702, 6162]
 ```
 
 ### 2.2. Engineering Calculation of the Annual Load Factor (ALF)
 
-To eliminate arbitrary approximations, the framework formulates ALF using a discrete monthly schedule and temperature-bin engineering methodology:
+To eliminate arbitrary approximations, the framework formulates ALF using a discrete 12-month calendar and load-ratio engineering schedule:
 
-$$E_{\text{th}, m} = \text{Cap}_{\text{peak}} \times \bar{L}_m \times \bar{H}_m \times D_m \times 3.51685 \tag{3}$$
+$$E_{\text{th}, m} = \text{Cap}_{\text{peak}} \times \bar{L}_m \times \bar{H}_m \times D_m \times 3.5168528 \tag{3}$$
 
 Where:
 * $\text{Cap}_{\text{peak}}$: Peak coincident building design cooling load (TR).
-* $\bar{L}_m$: Monthly average load ratio (fraction of peak design load), derived from local weather dry-bulb/wet-bulb degree-hour bins.
-* $\bar{H}_m$: Average equivalent daily full-load operating hours per day in month $m$.
+* $\bar{L}_m$: Monthly average load ratio during active operating hours (fraction of peak design load), derived from local weather dry-bulb/wet-bulb degree-hour bins.
+* $\bar{H}_m$: Average active daily operating hours per day in month $m$.
 * $D_m$: Number of calendar days in month $m$.
 
 The annual delivered thermal energy, $E_{\text{th, delivered}}$, is the exact sum of the 12 monthly periods:
@@ -97,31 +98,31 @@ $$E_{\text{th, delivered}} = \sum_{m=1}^{12} E_{\text{th}, m} \tag{4}$$
 
 The verified engineering Annual Load Factor ($\text{ALF}$) is then rigorously defined as:
 
-$$\text{ALF} = \frac{E_{\text{th, delivered}}}{\text{Cap}_{\text{nominal}} \times 8,760 \times 3.51685} \tag{5}$$
+$$\text{ALF} = \frac{E_{\text{th, delivered}}}{\text{Cap}_{\text{nominal}} \times 8,760 \times 3.5168528} \tag{5}$$
 
-Table 1 illustrates the synthetic benchmark 1,000-TR commercial facility's discrete 12-month engineering profile in a representative warm climate.
+Table 1 illustrates the synthetic benchmark 1,000-TR commercial facility ($\text{Cap}_{\text{peak}} = 850\ \text{TR}$) across all 12 calendar months, matching the companion Excel model (`04_Load_Profile_ALF`) and Python reference engine to exact precision.
 
-**Table 1: 12-Month Engineering Load Profile and Discrete ALF Derivation (Synthetic 1,000 TR Plant)**
+**Table 1: 12-Month Engineering Load Profile and Discrete ALF Derivation (Synthetic 1,000 TR Plant, 850 TR Peak Load)**
 
-| Month | Days ($D_m$) | Daily Run Hours ($\bar{H}_m$) | Average Load Ratio ($\bar{L}_m$) | Monthly Thermal Energy ($E_{\text{th}, m}\ \text{kWh}_{\text{th}}$) | Monthly Equivalent Ton-Hours | Share of Annual Energy (%) |
+| Month | Days ($D_m$) | Daily Run Hours ($\bar{H}_m$) | Avg Load Ratio ($\bar{L}_m$) | Monthly Ton-Hours ($\text{TR-h}$) | Delivered Thermal Energy ($E_{\text{th}, m}\ \text{kWh}_{\text{th}}$) | Share of Annual Energy (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **January** | 31 | 10.0 | 28.0% | 260,247.11 | 74,000 | 3.38% |
-| **February** | 28 | 10.5 | 32.0% | 281,348.22 | 80,000 | 3.65% |
-| **March** | 31 | 12.0 | 45.0% | 511,698.82 | 145,500 | 6.64% |
-| **April** | 30 | 13.0 | 60.0% | 705,128.99 | 200,500 | 9.16% |
-| **May** | 31 | 14.0 | 75.0% | 974,168.28 | 277,000 | 12.65% |
-| **June** | 30 | 15.0 | 88.0% | 1,073,639.26 | 305,280 | 13.94% |
-| **July** | 31 | 16.0 | 95.0% | 1,410,237.78 | 401,000 | 18.31% |
-| **August** | 31 | 16.0 | 96.0% | 1,425,082.90 | 405,215 | 18.50% |
-| **September**| 30 | 14.5 | 80.0% | 1,019,886.50 | 290,000 | 13.24% |
-| **October** | 31 | 13.0 | 55.0% | 664,685.22 | 189,000 | 8.63% |
-| **November**| 30 | 11.5 | 38.0% | 390,370.66 | 111,000 | 5.07% |
-| **December**| 31 | 10.0 | 30.0% | 278,837.26 | 79,286 | 3.62% |
-| **Annual Total** | **365** | — | — | **7,701,907.64** | **2,189,991** | **100.00%** |
+| **January** | 31 | 10.0 | 23.53% | 62,000 | 218,044.87 | 2.83% |
+| **February** | 28 | 10.5 | 27.21% | 68,000 | 239,145.99 | 3.11% |
+| **March** | 31 | 12.0 | 39.53% | 125,000 | 439,606.60 | 5.71% |
+| **April** | 30 | 13.0 | 51.89% | 172,000 | 604,898.68 | 7.85% |
+| **May** | 31 | 14.0 | 64.52% | 238,000 | 837,010.97 | 10.87% |
+| **June** | 30 | 15.0 | 68.50% | 262,000 | 921,415.43 | 11.96% |
+| **July** | 31 | 16.0 | 81.59% | 344,000 | 1,209,797.36 | 15.71% |
+| **August** | 31 | 16.0 | 82.54% | 348,000 | 1,223,864.77 | 15.89% |
+| **September** | 30 | 14.5 | 67.07% | 248,000 | 872,179.49 | 11.32% |
+| **October** | 31 | 13.0 | 47.29% | 162,000 | 569,730.15 | 7.40% |
+| **November** | 30 | 11.5 | 32.40% | 95,000 | 334,101.02 | 4.34% |
+| **December** | 31 | 10.0 | 25.04% | 65,991 | 232,080.63 | 3.01% |
+| **Annual Total** | **365** | — | — | **2,189,991** | **7,701,875.98** | **100.00%** |
 
-$$\text{Resulting Plant ALF} = \frac{7,701,907.64\ \text{kWh}_{\text{th}}}{1,000\ \text{TR} \times 8,760\ \text{h} \times 3.51685} = \mathbf{25.00\%}$$
+$$\text{Resulting Plant ALF} = \frac{7,701,875.98\ \text{kWh}_{\text{th}}}{1,000\ \text{TR} \times 8,760\ \text{h} \times 3.5168528} = \mathbf{25.00\%}$$
 
-This proves empirically why evaluating capital charges against $30.81\ \text{million}\ \text{kWh}_{\text{th}}$ (100% ALF) rather than the actual $7.70\ \text{million}\ \text{kWh}_{\text{th}}$ (25% ALF) creates an irrecoverable 75% structural deficit.
+This proves empirically why evaluating capital charges against $30,807,630.53\ \text{kWh}_{\text{th}}$ (100% ALF) rather than the actual delivered $7,701,875.98\ \text{kWh}_{\text{th}}$ (25.00% ALF) inflates the denominator by exactly **$4.00\times$** and creates an irrecoverable 75% capital-recovery deficit.
 
 ---
 
@@ -135,50 +136,46 @@ $$1 \text{ Ton of Refrigeration (TR)} = 12,000 \frac{\text{Btu}}{\text{hr}} = 3.
 
 The instantaneous Coefficient of Performance ($\text{COP}$) relates thermal energy extracted ($Q_{\text{evap}}$) to electrical work input ($W_{\text{comp}}$):
 
-$$\text{COP}(t) = \frac{Q_{\text{evap}}(t)}{W_{\text{comp}}(t)} = \frac{3.51685}{\text{Specific Power } [kW/\text{TR}](t)} \tag{7}$$
+$$\text{COP}(t) = \frac{Q_{\text{evap}}(t)}{W_{\text{comp}}(t)} = \frac{3.5168528}{\text{Specific Power } [\text{kW}_{\text{e}}/\text{TR}](t)} \tag{7}$$
 
 ### 3.2. Ambient Temperature Degradation and Part-Load Realities
 
-In commercial specifications, chillers are typically described by nominal nameplate efficiency under standardized rating conditions (e.g., AHRI 550/590 rating at $35.0^\circ\text{C}$ outdoor dry-bulb / $29.4^\circ\text{C}$ entering condenser water temperature):
-$$\text{Nominal Compressor Efficiency} = 0.720\ \frac{\text{kW}_{\text{e}}}{\text{TR}} \quad (\text{COP} = 4.88)$$
+In commercial equipment submittals, chillers are typically advertised by standardized AHRI 550/590 full-load or Integrated Part Load Value (IPLV) ratings (e.g., $0.58\text{–}0.62\ \text{kW}_{\text{e}}/\text{TR}$ full-load for water-cooled centrifugal chillers at $29.4^\circ\text{C}$ entering condenser water, or $0.95\text{–}1.15\ \text{kW}_{\text{e}}/\text{TR}$ for air-cooled chillers at $35.0^\circ\text{C}$ dry-bulb).
 
-However, thermodynamic performance degrades dramatically in real-world environments:
-1. **Carnot Lift Degradation:** Under summer peak afternoon conditions in hot and arid climates, ambient temperatures reach $42^\circ\text{C}$ to $48^\circ\text{C}$. The condensing temperature must rise to maintain heat rejection, increasing compressor lift ($\Delta P$) and thermodynamic irreversibility.
-2. **Part-Load Ratio (PLR) Inefficiencies:** Variable speed drive (VSD) centrifugal and screw chillers optimize power at intermediate loads (50% to 75% PLR), but fixed-speed units and low-load operations (<30% PLR) suffer severe motor and thermodynamic throttling penalties.
+However, real-world field performance degrades substantially relative to idealized laboratory conditions:
+1. **Carnot Lift Degradation:** During peak summer afternoons in hot and arid climates, outdoor dry-bulb temperatures reach $42^\circ\text{C}$ to $48^\circ\text{C}$ and wet-bulb temperatures surge. The condensing temperature must rise to maintain heat rejection, increasing compressor pressure lift ($\Delta P$) and thermodynamic irreversibility. Under extreme ambient conditions, field specific power increases to $0.90\text{–}1.10\ \text{kW}_{\text{e}}/\text{TR}$ for water-cooled plants and **$1.33\text{–}1.55\ \text{kW}_{\text{e}}/\text{TR}$** (COP $2.27\text{–}2.64$) for air-cooled chillers.
+2. **Part-Load Ratio (PLR) and Low-Load Penalties:** While variable speed drive (VSD) chillers optimize efficiency at intermediate loads (50% to 75% PLR), fixed-speed machines, fouling factors, and low-load operations (<30% PLR) incur mechanical friction, surge-avoidance, and throttling losses.
 
-The operational specific power consumption, $k_{\text{chiller}}(t)$ in $kW_{\text{e}}/\text{TR}$, is formulated as:
+The instantaneous compressor specific power consumption, $k_{\text{chiller}}(t)$ in $\text{kW}_{\text{e}}/\text{TR}$, is formulated as a bi-quadratic polynomial function of Part Load Ratio ($\text{PLR}$) and ambient/condenser temperature ($T_{\text{amb}}$):
 
 $$k_{\text{chiller}}(t) = a_0 + a_1 (\text{PLR}) + a_2 (\text{PLR})^2 + a_3 (T_{\text{amb}}) + a_4 (T_{\text{amb}})^2 + a_5 (\text{PLR})(T_{\text{amb}}) \tag{8}$$
 
-Where regression coefficients $a_0 \dots a_5$ are derived from verified manufacturer factory-acceptance test curves.
+Where regression coefficients $a_0 \dots a_5$ are derived from certified manufacturer performance curves.
 
-Under peak summer conditions ($T_{\text{amb}} \ge 45^\circ\text{C}$), operational compressor power deteriorates from nominal $0.72\ kW/\text{TR}$ to **$1.33$–$1.55\ kW_{\text{e}}/\text{TR}$** (dropping instantaneous COP from $4.88$ to **$2.27$–$2.64$**).
+To establish an accurate annual financial baseline, the framework computes the **Energy-Weighted Annual Seasonal Compressor Efficiency** ($\bar{k}_{\text{chiller}}$):
 
-To establish an accurate economic model, the framework computes the **Energy-Weighted Annual Seasonal Compressor Efficiency** ($\bar{k}_{\text{chiller}}$):
+$$\bar{k}_{\text{chiller}} = \frac{\sum_{m=1}^{12} \left( E_{\text{th}, m} \times k_{\text{chiller}, m} \right)}{\sum_{m=1}^{12} E_{\text{th}, m}} = 3.5168528 \times \frac{\sum_{m=1}^{12} E_{\text{comp}, e, m}}{E_{\text{th, delivered}}} \quad \left[\frac{\text{kW}_{\text{e}}}{\text{TR}}\right] \tag{9}$$
 
-$$\bar{k}_{\text{chiller}} = \frac{\sum_{m=1}^{12} \left( E_{\text{th}, m} \times k_{\text{chiller}, m} \right)}{\sum_{m=1}^{12} E_{\text{th}, m}} = \frac{\sum_{m=1}^{12} E_{\text{comp}, e, m}}{E_{\text{th, delivered}}} \tag{9}$$
-
-For the synthetic benchmark facility, integrating across the 12-month climate bin schedule yields $\bar{k}_{\text{chiller}} = 0.720\ \text{kW}_{\text{e}}/\text{TR}$ (seasonal average).
+For the synthetic benchmark water-cooled plant operating in a warm climate, integrating field part-load and summer ambient degradation across all 12 months yields a representative seasonal compressor specific power of **$\bar{k}_{\text{chiller}} = 0.720\ \text{kW}_{\text{e}}/\text{TR}$** (effective seasonal compressor $\text{COP} = 4.88$).
 
 ### 3.3. The Auxiliary Power Multiplier ($\psi_{\text{plant}}$)
 
-Modeling plant electrical consumption solely on compressor power constitutes the second fatal analytical flaw. Auxiliary balance-of-plant equipment consumes substantial energy:
+Modeling plant electrical consumption solely from compressor power constitutes the second fatal analytical defect. Auxiliary balance-of-plant equipment consumes substantial electricity:
 * **Primary and Secondary Chilled Water Pumps ($\alpha_{\text{pumps}}$):** Maintain hydronic circulation through evaporator barrels and building distribution risers (~10% to 16% of compressor energy);
-* **Condenser Water Pumps and Cooling Tower Fans ($\beta_{\text{towers}}$):** Drive heat rejection through the condenser water loop (~8% to 14% of compressor energy for water-cooled plants);
-* **Parasitic Plant Systems ($\gamma_{\text{aux}}$):** Chemical dosing pumps, motorized control valves, PLC/BMS panels, and plant lighting (~2% to 4%).
+* **Condenser Water Pumps and Cooling Tower Fans ($\beta_{\text{towers}}$):** Drive heat rejection through the condenser water loop (~8% to 14% of compressor energy for water-cooled plants; $0$ for air-cooled plants);
+* **Parasitic Plant Systems ($\gamma_{\text{aux}}$):** Chemical dosing pumps, motorized control valves, PLC/BMS panels, and plant room lighting (~2% to 4%).
 
 We define the **Auxiliary Power Multiplier**, $\psi_{\text{plant}}$, as:
 
 $$\psi_{\text{plant}} = 1 + \alpha_{\text{pumps}} + \beta_{\text{towers}} + \gamma_{\text{aux}} \tag{10}$$
 
-For water-cooled central plants: $\psi_{\text{plant}} \in [1.20, \, 1.30]$ (nominal $1.25$).  
-For air-cooled central plants (with distribution pumping): $\psi_{\text{plant}} \in [1.12, \, 1.18]$ (nominal $1.15$).
+Typical verified engineering ranges are $\psi_{\text{plant}} \in [1.20, \, 1.30]$ (nominal $1.25$) for water-cooled central plants and $\psi_{\text{plant}} \in [1.12, \, 1.18]$ (nominal $1.15$) for air-cooled central plants with distribution pumping.
 
 The **Total Plant Specific Power Consumption** ($K_{\text{plant, seasonal}}$) is therefore:
 
 $$K_{\text{plant, seasonal}} = \bar{k}_{\text{chiller}} \times \bar{\psi}_{\text{plant}} = 0.720 \times 1.250 = \mathbf{0.900\ \frac{\text{kW}_{\text{e}}}{\text{TR}}} \tag{11}$$
 
-$$\text{Equivalent Plant System COP} = \frac{3.51685}{K_{\text{plant, seasonal}}} = \frac{3.51685}{0.900} = \mathbf{3.91}$$
+$$\text{Equivalent Plant System COP} = \frac{3.5168528}{K_{\text{plant, seasonal}}} = \frac{3.5168528}{0.900} = \mathbf{3.91}$$
 
 ---
 
@@ -198,149 +195,161 @@ flowchart TD
     ConsTariff --> TwoPart
 ```
 
-### 4.1. Capital Expenditure Amortization (CAPEX)
+### 4.1. Multi-Lifespan Capital Expenditure Amortization (CAPEX)
 
-Capital expenditure is amortized using the **Capital Recovery Factor (CRF)**:
+Central plant equipment consists of heterogeneous asset classes with distinct economic lifespans (e.g., BTU sub-meters at 10 years, cooling towers and pumps at 15 years, chillers at 20 years, and distribution piping risers at 25 years). Capital expenditure is amortized using the **Capital Recovery Factor (CRF)** at discount rate / WACC ($i$) over each asset class's useful life ($n_j$):
 
-$$\text{CRF}(i, n) = \frac{i(1 + i)^n}{(1 + i)^n - 1} \tag{12}$$
+$$\text{CRF}(i, n_j) = \frac{i(1 + i)^{n_j}}{(1 + i)^{n_j} - 1} \tag{12}$$
 
 $$\text{Annualized CAPEX} = \sum_{j=1}^{M} \left( \text{CAPEX}_j \times \text{CRF}(i, n_j) \right) \tag{13}$$
 
 ### 4.2. Operational Expenditures: Fixed vs. Variable Decomposition
 
-* **Fixed OPEX ($\text{OPEX}_{\text{fixed}}$):** Non-volumetric overheads (preventive maintenance SLAs, full-time operating engineers, plant asset insurance, annual water laboratory certifications).
-* **Variable OPEX ($\text{OPEX}_{\text{variable}}$):** Grid electricity, make-up water, and treatment chemicals:
+* **Fixed OPEX ($\text{OPEX}_{\text{fixed}}$):** Non-volumetric overheads incurred regardless of instantaneous tenant cooling load (comprehensive OEM preventive maintenance SLAs, resident operating engineers, plant asset insurance, statutory pressure-vessel inspections, and periodic water quality / Legionella testing).
+* **Variable OPEX ($\text{OPEX}_{\text{variable}}$):** Resource costs directly proportional to delivered thermal energy:
 
 $$\text{OPEX}_{\text{variable}} = \left( \text{Tariff}_{\text{elec}} \times E_{\text{plant, e}} \right) + C_{\text{water}} + C_{\text{chem}} \tag{14}$$
 
 ### 4.3. The Two-Part Tariff Architecture ($T_{\text{2P}}$)
 
-To eliminate the Denominator Fallacy, the proposed framework establishes a decoupled **Two-Part Tariff**:
+To eliminate the Denominator Fallacy, the framework establishes a decoupled **Two-Part Tariff**:
 
-#### Part 1: Monthly Capacity Charge ($CC$) [$/TR/month]
-Assessed on reserved, contracted cooling capacity ($\text{TR}_{\text{contracted}}$) to recover fixed investment and operational availability:
+#### Part 1: Monthly Capacity Charge ($CC$) [Currency / TR / month]
+Assessed on contracted/allocated peak cooling capacity ($\text{TR}_{\text{contracted}}$) to recover annualized capital amortization and fixed operational availability:
 
 $$CC = \frac{\text{Annualized CAPEX} + \text{OPEX}_{\text{fixed}}}{12 \times \sum_{k=1}^{K} \text{TR}_{\text{contracted}, k}} \quad \left[ \frac{\text{Currency}}{\text{TR} \cdot \text{month}} \right] \tag{15}$$
 
-#### Part 2: Volumetric Consumption Charge ($VC$) [$/kWh_th]
-Assessed on metered thermal energy consumed ($\text{kWh}_{\text{th}}$) to recover direct operational utility costs:
+#### Part 2: Volumetric Consumption Charge ($VC$) [Currency / $\text{kWh}_{\text{th}}$]
+Assessed on metered thermal energy consumed ($\text{kWh}_{\text{th}}$) to recover direct utility electricity, make-up water, and water treatment chemicals:
 
-$$VC = \left( \frac{\text{Tariff}_{\text{elec}}}{3.51685} \times K_{\text{plant, seasonal}} \right) + c_{\text{water, chem}} \quad \left[ \frac{\text{Currency}}{\text{kWh}_{\text{th}}} \right] \tag{16}$$
+$$VC = \left( \frac{\text{Tariff}_{\text{elec}}}{3.5168528} \times K_{\text{plant, seasonal}} \right) + c_{\text{water, chem}} \quad \left[ \frac{\text{Currency}}{\text{kWh}_{\text{th}}} \right] \tag{16}$$
 
 ### 4.4. Single Flat-Rate Model Formulation ($T_{\text{flat}}$)
 
-When contracts mandate an all-inclusive single rate per thermal unit:
+When commercial leases mandate an all-inclusive single rate per thermal unit:
 
 $$T_{\text{flat}} = \frac{\text{Annualized CAPEX} + \text{OPEX}_{\text{fixed}} + \text{OPEX}_{\text{variable}}}{E_{\text{th, delivered}}(\text{ALF})} \quad \left[ \frac{\text{Currency}}{\text{kWh}_{\text{th}}} \right] \tag{17}$$
 
+> **Volume Risk Advisory:** Under a Single Flat Rate, the operator bears 100% of occupancy and load-volume risk. If tenant occupancy drops below the baseline ALF, capital and fixed OPEX recovery immediately falls into deficit.
+
 ### 4.5. Dynamic Electricity Tariff Indexation & Escalation Formulation
 
-A major vector of dispute in long-term commercial cooling contracts is municipal utility electricity rate volatility (e.g., utility tariff adjustments from $P_{\text{base}}$ to $P_{\text{new}}$, fuel surcharge adjustments, or time-of-use tariff restructuring).
+A frequent source of friction in multi-year commercial cooling agreements is municipal utility electricity rate volatility (tariff revisions from $P_{\text{base}}$ to $P_t$, fuel surcharges, or commercial tier adjustments).
 
-When utility electricity prices change, landlords face immediate deficits unless tariffs adjust automatically. The framework formulates a closed-form **Thermodynamic Pass-Through Sensitivity Coefficient ($\xi_{\text{elec}}$)**:
+To prevent uncompensated utility deficits without requiring contract renegotiation, the framework formulates a closed-form **Thermodynamic Pass-Through Sensitivity Coefficient ($\xi_{\text{elec}}$)**:
 
-$$\xi_{\text{elec}} = \frac{\partial (VC)}{\partial (\text{Tariff}_{\text{elec}})} = \frac{K_{\text{plant, seasonal}}}{3.51685} = \frac{\bar{k}_{\text{chiller}} \times \bar{\psi}_{\text{plant}}}{3.51685} \quad \left[ \frac{\text{kWh}_{\text{e}}}{\text{kWh}_{\text{th}}} \right] \tag{18}$$
+$$\xi_{\text{elec}} = \frac{\partial (VC)}{\partial (\text{Tariff}_{\text{elec}})} = \frac{K_{\text{plant, seasonal}}}{3.5168528} = \frac{\bar{k}_{\text{chiller}} \times \bar{\psi}_{\text{plant}}}{3.5168528} \quad \left[ \frac{\text{kWh}_{\text{e}}}{\text{kWh}_{\text{th}}} \right] \tag{18}$$
 
-The parameter $\xi_{\text{elec}}$ represents the physical ratio of electrical energy required to generate and distribute one unit of thermal cooling energy.
+The parameter $\xi_{\text{elec}}$ represents the exact physical ratio of electrical energy required to generate and distribute one unit of thermal cooling energy.
 
-The dynamic escalated tariff equation is expressed as:
+The dynamically indexed volumetric tariff and flat tariff equations are expressed as:
 
 $$VC(P_t) = VC_{\text{base}} + \xi_{\text{elec}} \times \left( P_t - P_{\text{base}} \right) \tag{19}$$
 
-And for the Single Flat Tariff:
-
 $$T_{\text{flat}}(P_t) = T_{\text{flat, base}} + \xi_{\text{elec}} \times \left( P_t - P_{\text{base}} \right) \tag{20}$$
 
-#### Mathematical Verification of Financial Neutrality:
-Differentiating total plant annual revenue ($R$) with respect to electricity price ($P$):
+#### Mathematical Proof of Financial Neutrality:
+Differentiating total plant annual revenue ($R$) with respect to utility electricity price ($P$):
 
-$$\frac{\partial R}{\partial P} = \frac{\partial (VC)}{\partial P} \times E_{\text{th, delivered}} = \left( \frac{K_{\text{plant}}}{3.51685} \right) \times E_{\text{th, delivered}} = E_{\text{plant, e}} = \frac{\partial (\text{Electricity Bill})}{\partial P} \tag{21}$$
+$$\frac{\partial R}{\partial P} = \frac{\partial (VC)}{\partial P} \times E_{\text{th, delivered}} = \left( \frac{K_{\text{plant, seasonal}}}{3.5168528} \right) \times E_{\text{th, delivered}} = E_{\text{plant, e}} = \frac{\partial (\text{Electricity Bill})}{\partial P} \tag{21}$$
 
 $$\frac{\partial R}{\partial P} - \frac{\partial (\text{Cost})}{\partial P} \equiv 0.00 \tag{22}$$
 
-**Numerical Demonstration:**  
-For our benchmark plant ($K_{\text{plant}} = 0.900\ kW/\text{TR}$):
-$$\xi_{\text{elec}} = \frac{0.900}{3.51685} = \mathbf{0.255909\ \frac{\text{kWh}_{\text{e}}}{\text{kWh}_{\text{th}}}}$$
+**Numerical Demonstration (Aligned with Benchmark Baseline):**  
+For our benchmark plant ($K_{\text{plant, seasonal}} = 0.900\ \text{kW}_{\text{e}}/\text{TR}$):
+$$\xi_{\text{elec}} = \frac{0.900}{3.5168528} = \mathbf{0.255911\ \frac{\text{kWh}_{\text{e}}}{\text{kWh}_{\text{th}}}}$$
 
-If the municipal electricity tariff escalates from $\$0.0800$ to $\$0.08533/\text{kWh}_{\text{e}}$ ($\Delta P = +\$0.00533/\text{kWh}_{\text{e}}$, equivalent to a $+6.67\%$ utility increase):
-$$\Delta \text{Tariff}_{\text{th}} = 0.005333 \times 0.255909 = \mathbf{+\$0.001365\ /\text{kWh}_{\text{th}}}$$
+If the municipal electricity tariff escalates from the baseline **$0.085000** to **$0.090333/$\text{kWh}_{\text{e}}$** ($\Delta P = +\$0.005333/\text{kWh}_{\text{e}}$, equivalent to a $+6.27\%$ utility rate hike):
+$$\Delta \text{Tariff}_{\text{th}} = 0.005333 \times 0.255911 = \mathbf{+\$0.001365\ /\text{kWh}_{\text{th}}}$$
 
-The volumetric tariff automatically shifts from $\$0.0222$ to $\$0.0235/\text{kWh}_{\text{th}}$. Over the facility's $7.702\ \text{million}\ \text{kWh}_{\text{th}}$ delivered volume, the tenant tariff generates exactly **$+\$10,513.10** in additional revenue, matching the utility power bill escalation to the exact penny ($1,971,080\ \text{kWh}_{\text{e}} \times \$0.005333 = \$10,513.10$). 
-
-This formulation provides absolute financial immunity for the operator and transparent, verifiable mathematical equity for the tenant.
+The volumetric tariff automatically shifts from **$0.023552** to **$0.024917/$\text{kWh}_{\text{th}}$** (and the Flat Rate shifts from **$0.081287** to **$0.082652/$\text{kWh}_{\text{th}}$**). Across the facility's $7,701,875.98\ \text{kWh}_{\text{th}}$ delivered thermal volume, the adjusted tariff generates exactly **$+\$10,511.30$** in additional revenue—matching the utility power bill increase ($1,970,991.90\ \text{kWh}_{\text{e}} \times \$0.005333 = \$10,511.30$) with **$0.00 variance**.
 
 ---
 
 ## 5. Numerical Case Study and Model Validation
 
-### 5.1. Baseline Synthetic Facility Parameters
+### 5.1. Baseline Synthetic Facility Parameters and Asset Registry
+
+The operational, thermodynamic, and capital asset parameters of the synthetic benchmark 1,000-TR commercial office facility are itemized in Tables 2 and 3.
 
 **Table 2: Synthetic Benchmark Central Chiller Plant Parameters**
 
-| Parameter Category | Engineering Parameter | Nominal Value | Unit |
+| Parameter Category | Engineering Parameter | Value | Unit |
 | :--- | :--- | :--- | :--- |
-| **Plant Capacity** | Installed Nominal Capacity ($\text{Cap}_{\text{nominal}}$) | 1,000.00 | TR |
-| | Redundancy Configuration | 3 $\times$ 350 TR ($N+1$) | — |
+| **Plant Capacity** | Installed Nominal Duty Capacity ($\text{Cap}_{\text{nominal}}$) | 1,000.00 | TR |
+| | Plant Configuration | 2 $\times$ 500 TR Duty (+15% margin) | — |
 | | Peak Coincident Design Load ($\text{Cap}_{\text{peak}}$) | 850.00 | TR |
-| **Thermodynamic Performance** | Chiller Nominal Specific Power ($\bar{k}_{\text{chiller}}$) | 0.720 | $\text{kW}_{\text{e}}/\text{TR}$ |
-| | Chiller Operating COP | 4.88 | — |
-| | Auxiliary Multiplier ($\bar{\psi}_{\text{plant}}$) | 1.250 | — |
+| **Thermodynamic Performance** | Seasonal Compressor Specific Power ($\bar{k}_{\text{chiller}}$) | 0.720 | $\text{kW}_{\text{e}}/\text{TR}$ |
+| | Seasonal Compressor Operating COP | 4.88 | — |
+| | Auxiliary Power Multiplier ($\bar{\psi}_{\text{plant}}$) | 1.250 | — |
 | | Plant Total Specific Power ($K_{\text{plant, seasonal}}$) | 0.900 | $\text{kW}_{\text{e}}/\text{TR}$ |
-| | Pass-Through Sensitivity ($\xi_{\text{elec}}$) | 0.255909 | $\text{kWh}_{\text{e}}/\text{kWh}_{\text{th}}$ |
-| **Operational Profile** | Annual Load Factor ($\text{ALF}$) | 25.0% | — |
-| | Annual Operating Hours | 8,760 | Hours/yr |
-| | Annual Delivered Thermal Energy ($E_{\text{th, delivered}}$) | 7,701,907.64 | $\text{kWh}_{\text{th}}$ |
-| **Economic Parameters** | Total Plant CAPEX | 3,200,000.00 | USD |
-| | Weighted Asset Life ($\bar{n}$) | 20 | Years |
-| | Capital Discount Rate ($i$) | 6.0% | — |
-| | Capital Recovery Factor ($\text{CRF}$) | 0.08718 | — |
-| | Annualized CAPEX Recovery | 278,990.00 | USD/yr |
+| | Effective Plant System COP | 3.91 | — |
+| | Pass-Through Sensitivity ($\xi_{\text{elec}}$) | 0.255911 | $\text{kWh}_{\text{e}}/\text{kWh}_{\text{th}}$ |
+| **Operational Profile** | Verified Annual Load Factor ($\text{ALF}$) | 25.00% | — |
+| | Annual Delivered Thermal Energy ($E_{\text{th, delivered}}$) | 7,701,875.98 | $\text{kWh}_{\text{th}}$ |
+| | Annual Plant Electrical Energy ($E_{\text{plant, e}}$) | 1,970,991.90 | $\text{kWh}_{\text{e}}$ |
+| **Economic Parameters** | Total Plant Capital Expenditure (CAPEX) | 3,200,000.00 | USD |
+| | Capital Discount Rate / WACC ($i$) | 6.0% | %/yr |
+| | Effective Composite CRF (Multi-Lifespan) | 0.093645 | — |
+| | Multi-Asset Annualized CAPEX Recovery | 299,662.64 | USD/yr |
 | | Fixed Annual OPEX ($\text{OPEX}_{\text{fixed}}$) | 145,000.00 | USD/yr |
-| | Grid Electricity Tariff ($\text{Tariff}_{\text{elec}}$) | 0.085 | $\text{USD/kWh}_{\text{e}}$ |
-| | Variable Water/Chemical Cost ($c_{\text{water, chem}}$) | 0.0018 | $\text{USD/kWh}_{\text{th}}$ |
+| | Base Grid Electricity Tariff ($\text{Tariff}_{\text{elec}}$) | 0.0850 | $\text{USD/kWh}_{\text{e}}$ |
+| | Variable Water & Chemical Cost ($c_{\text{water, chem}}$) | 0.0018 | $\text{USD/kWh}_{\text{th}}$ |
+
+**Table 3: Multi-Lifespan CAPEX Asset Registry ($i = 6.0\%$ WACC)**
+
+| Asset Category | Capital Cost (USD) | Life ($n_j$, yrs) | CRF ($i, n_j$) | Annualized Charge (USD/yr) |
+| :--- | :---: | :---: | :---: | :---: |
+| Centrifugal / VSD Water-Cooled Chillers | 1,450,000.00 | 20 | 0.087185 | 126,417.61 |
+| Induced Draft Cooling Towers & Condenser Loop | 380,000.00 | 15 | 0.102963 | 39,125.85 |
+| Primary & Secondary Variable-Speed Pumps | 320,000.00 | 15 | 0.102963 | 32,948.08 |
+| Hydronic Distribution Risers, Headers & Valves | 520,000.00 | 25 | 0.078227 | 40,677.89 |
+| MCC Switchgear, Electrical Panels & BMS | 350,000.00 | 15 | 0.102963 | 36,036.97 |
+| Tenant Thermal Energy Sub-Meters (BTU) | 180,000.00 | 10 | 0.135868 | 24,456.23 |
+| **Total Plant Capital Assets** | **3,200,000.00** | — | **0.093645** | **299,662.64** |
 
 ### 5.2. Comparative Rate Evaluation
 
-We compare three distinct tariff models against the benchmark plant:
-1. **Model A (Conventional Flawed Consultant Model):** Assumes 100% ALF nameplate denominator ($30,807,630\ \text{kWh}_{\text{th}}$) and omits balance-of-plant auxiliary power ($\psi = 1.00$).
-2. **Model B (Proposed Single Flat All-In Tariff):** Realistic ALF ($25.0\%$) and complete auxiliary factor ($\psi = 1.25$).
-3. **Model C (Proposed Decoupled Two-Part Tariff):** Capacity charge per reserved TR-month plus volumetric consumption rate.
+We compare three tariff models against the benchmark plant (reproducing the exact output of `Generic_Chiller_Economic_Model.xlsx` and `open_thermal_tariff.py`):
+1. **Model A (Conventional Flawed Consultant Model):** Divides fixed charges by theoretical 100% ALF nameplate output ($30,807,630.53\ \text{kWh}_{\text{th}}$) and omits balance-of-plant auxiliary power ($\psi = 1.00$) and water/chemical consumables.
+2. **Model B (Proposed Single Flat All-In Tariff):** Uses actual delivered energy at $25.00\%$ ALF ($7,701,875.98\ \text{kWh}_{\text{th}}$) and complete auxiliary factor ($\psi = 1.25$).
+3. **Model C (Proposed Decoupled Two-Part Tariff):** Monthly Capacity Charge per contracted TR (850 TR peak allocation) plus volumetric consumption charge per metered $\text{kWh}_{\text{th}}$.
 
-**Table 3: Comparative Tariff Performance and Annual Cost Recovery**
+**Table 4: Comparative Tariff Performance and Annual Cost Recovery**
 
 | Tariff Metric | Model A (Flawed Consultant) | Model B (Proposed Flat Rate) | Model C (Proposed Two-Part) |
 | :--- | :--- | :--- | :--- |
-| **Capacity Charge ($CC$)** | $0.00 / TR-mo | $0.00 / TR-mo | **$41.57 / TR-mo** |
-| **Volumetric Rate ($VC$)** | **$0.0329 / \text{kWh}_{\text{th}}$** | **$0.0786 / \text{kWh}_{\text{th}}$** | **$0.0235 / \text{kWh}_{\text{th}}$** |
-| *Equivalent Effective Tariff* | *$0.0329 / \text{kWh}_{\text{th}}$* | *$0.0786 / \text{kWh}_{\text{th}}$* | *$0.0786 / \text{kWh}_{\text{th}}$* |
+| **Capacity Charge ($CC$)** | $0.00 / TR-mo | $0.00 / TR-mo | **$43.59 / TR-mo** |
+| **Volumetric Rate ($VC$)** | **$0.0318 / $\text{kWh}_{\text{th}}$** | **$0.0813 / $\text{kWh}_{\text{th}}$** | **$0.0236 / $\text{kWh}_{\text{th}}$** |
+| *Equivalent Effective Tariff* | *$0.0318 / $\text{kWh}_{\text{th}}$* | *$0.0813 / $\text{kWh}_{\text{th}}$* | *$0.0813 / $\text{kWh}_{\text{th}}$* |
 | **Annual Revenue Generated:** | | | |
-| — Capacity Revenue | $0.00 | $0.00 | $423,990.00 |
-| — Volumetric Revenue | $253,392.76 | $605,369.94 | $181,000.00 |
-| **Total Annual Revenue** | **$253,392.76** | **$605,369.94** | **$604,990.00** |
+| — Capacity Revenue | $0.00 | $0.00 | $444,662.64 |
+| — Volumetric Revenue | $245,192.65 | $626,060.32 | $181,397.69 |
+| **Total Annual Revenue** | **$245,192.65** | **$626,060.32** | **$626,060.32** |
 | **Actual Incurred Plant Costs:** | | | |
-| — Capital Depreciation / Amortization | $278,990.00 | $278,990.00 | $278,990.00 |
+| — Multi-Asset CAPEX Amortization | $299,662.64 | $299,662.64 | $299,662.64 |
 | — Fixed Operations & Maintenance | $145,000.00 | $145,000.00 | $145,000.00 |
-| — Electricity & Consumables | $181,379.94 | $181,379.94 | $181,379.94 |
-| **Total Incurred Cost** | **$605,369.94** | **$605,369.94** | **$605,369.94** |
-| **Net Operational Surplus / (Deficit)** | **-$351,977.18** | **$0.00** | **-$379.94** *(Reconciled)* |
-| **Overall Cost Coverage (%)** | **41.85%** | **100.00%** | **99.94%** |
-| **Direct Cash Operating Deficit** | **-$72,987.18** | **$0.00** | **$0.00** |
+| — Electricity ($167,534.31) & Water/Chem ($13,863.38) | $181,397.69 | $181,397.69 | $181,397.69 |
+| **Total Incurred Cost** | **$626,060.32** | **$626,060.32** | **$626,060.32** |
+| **Net Annual Operational Balance** | **-$380,867.67** | **$0.00** | **$0.00** |
+| **Overall Cost Coverage (%)** | **39.16%** | **100.00%** | **100.00%** |
+| **Direct Operational Cash Deficit (Excl. CAPEX)** | **-$81,205.04** | **$0.00** | **$0.00** |
 
 ```mermaid
 xychart-beta
-    title "Annual Revenue vs. Incurred Costs (USD)"
+    title "Annual Revenue vs. Actual Incurred Costs (USD)"
     x-axis ["Model A (Flawed Consultant)", "Model B (Proposed Flat)", "Model C (Proposed Two-Part)"]
     y-axis "USD ($)" 0 --> 700000
-    bar [253393, 605370, 604990]
-    line [605370, 605370, 605370]
+    bar [245193, 626060, 626060]
+    line [626060, 626060, 626060]
 ```
 
 ### 5.3. Analysis of Numerical Findings
 
-The simulation reveals critical insights:
-1. **The Magnitude of Underpricing:** The flawed consultant model prices thermal energy at **$0.0329 / \text{kWh}_{\text{th}}$**, whereas the true breakeven cost of delivery is **$0.0786 / \text{kWh}_{\text{th}}$** (an underpricing margin of **58.1%**).
-2. **Direct Cash Bleed on Operating Utilities:** Under Model A, total revenue collected ($253,392.76) fails to cover even the basic operating expenses ($145,000 fixed OPEX + $181,380 variable electricity/chemicals = $326,380). The landlord experiences an out-of-pocket cash loss of **$72,987.18 annually**, before accounting for a single dollar of capital depreciation.
-3. **Equivalence of Proposed Models:** Both Model B (Flat Rate) and Model C (Two-Part Tariff) achieve 100% cost recovery. However, Model C structurally insulates the plant operator from occupancy fluctuations by securing $423,990 annually via fixed capacity payments, leaving only the marginal utility expense exposed to volumetric metering.
+The simulation reveals three decisive economic findings:
+1. **Severe Systemic Underpricing:** The flawed consultant model prices thermal energy at **$0.0318 / $\text{kWh}_{\text{th}}$**, whereas the true full-cost break-even rate is **$0.0813 / $\text{kWh}_{\text{th}}$**—an underpricing error of **60.8%**.
+2. **Immediate Out-of-Pocket Cash Bleed:** Under Model A, annual revenue collected (**$245,192.65**) fails to cover even direct cash operating expenses (**$145,000.00** fixed OPEX + **$181,397.69** electricity and water/chemicals = **$326,397.69**). The facility operator incurs an unavoidable cash loss of **-$81,205.04/year** before recovering a single dollar of the **$299,662.64/year** capital amortization.
+3. **Full Reconciliation & Risk Insulation:** Both Model B and Model C achieve exact **100.00%** cost recovery (**$0.00** variance). Crucially, Model C secures **$444,662.64/year** via fixed monthly capacity payments, insulating the operator from tenant vacancy or reduced operating schedules while billing tenants strictly at marginal utility cost (**$0.0236 / $\text{kWh}_{\text{th}}$**) for actual metered consumption.
 
 ---
 
@@ -350,11 +359,11 @@ A persistent practical challenge in multi-tenant facilities is the physical vari
 
 ### 6.1. The Thermal Line-Loss Equation
 
-In hydronic distribution networks, physical losses occur due to pipe conduction, bypass valve mixing, and meter calibration drift:
+In hydronic distribution networks, physical losses arise from insulated pipe conduction heat gain, three-way bypass valve mixing, and BTU meter calibration drift:
 
 $$E_{\text{prod}} = \sum_{k=1}^{K} E_{\text{tenant}, k} + E_{\text{common\_areas}} + E_{\text{loss}} \tag{23}$$
 
-Where $E_{\text{loss}}$ typically represents 3% to 7% of total generation in well-insulated commercial buildings, but can reach 15% in sprawling horizontal campuses.
+Where $E_{\text{loss}}$ typically represents 3% to 7% of total generation in well-insulated high-rise buildings, and up to 12%–15% in sprawling horizontal campuses.
 
 ### 6.2. Mathematically Equitable Reconciliation Protocol
 
@@ -362,57 +371,50 @@ Rather than assessing arbitrary "common loss surcharges," the framework introduc
 
 $$\phi_{\text{recon}} = \frac{E_{\text{prod}} - E_{\text{common\_areas}}}{\sum_{k=1}^{K} E_{\text{tenant}, k}} \tag{24}$$
 
-When $\phi_{\text{recon}} \in [1.02, \, 1.08]$, distribution losses are equitable and distributed proportionally across all metered consumption. If $\phi_{\text{recon}} > 1.12$, an automated audit flag is triggered, indicating insulation degradation, bypass valve malfunction, or unmetered parasitic branch loads requiring physical inspection.
+When $\phi_{\text{recon}} \in [1.02, \, 1.08]$, hydronic distribution losses fall within normal engineering tolerances and are allocated proportionally across metered tenant consumption. If $\phi_{\text{recon}} > 1.12$, an automated engineering audit flag is triggered to investigate pipe insulation degradation, passing control valves, failed ultrasonic meters, or unmetered parasitic branches.
 
 ---
 
-## 7. Practical Implementation and Open-Source Roadmap
+## 7. Practical Implementation and Open-Source Companion Suite
 
-To facilitate industry-wide adoption, the mathematical models formulated herein are codified in an open-access engineering suite distributed under the MIT / CC-BY 4.0 licenses.
+To facilitate industry-wide adoption and 100% computational reproducibility, every equation and table in this paper is implemented in an open-source engineering suite distributed under the MIT and CC BY 4.0 licenses.
 
-### 7.1. Artifact Structure and Public Repository
+### 7.1. Open-Source Suite Components
 
-The open-source repository (hosted on GitHub and archived with a persistent DOI on Zenodo) provides:
-1. **Interactive Companion Spreadsheet (`Generic_Chiller_Economic_Model.xlsx`):** A fully transparent, formula-driven Excel template formatted with standard zero-data cells, enabling immediate plug-and-play parameterization by facility managers and cost consultants;
-2. **Core Computational Engine (`open_thermal_tariff.py`):** A standalone, dependency-free Python library implementing the thermodynamic polynomial regressions, ALF integrations, and tariff matrices;
-3. **Synthetic Calibration Dataset:** 8,760-hour hourly load and weather data representing typical commercial facilities for model benchmarking.
+The public repository hosts three fully synchronized, currency-agnostic tools:
+1. **Universal Multi-Currency Excel Model (`templates/Generic_Chiller_Economic_Model.xlsx`):** A formula-driven, 5-sheet workbook pre-populated with the benchmark plant and supporting user-selectable currencies (`USD`, `SAR`, `AED`, `EUR`, `GBP`, etc.):
+   * **`01_Assumptions`:** Global plant sizing, currency selection, thermodynamic efficiencies, and utility rates.
+   * **`02_CAPEX_Amortization`:** Multi-lifespan 6-category asset registry executing automatic $\text{CRF}$ amortization.
+   * **`03_OPEX_Structure`:** Separation between fixed maintenance SLAs and volumetric utility expenses.
+   * **`04_Load_Profile_ALF`:** Discrete 12-month engineering schedule evaluating actual delivered energy and ALF.
+   * **`05_Tariff_Dashboard`:** Side-by-side comparison of Models A, B, and C plus a live electricity escalation neutrality simulator.
+2. **Pure Python Computational Engine (`open_thermal_tariff.py`):** A standalone, zero-dependency Python module implementing all thermodynamic, ALF, CRF, tariff, and escalation models for integration into property management (PropTech) and BMS billing pipelines.
+3. **Interactive Client-Side Web Calculator (`index.html`):** A static web application deployed on GitHub Pages enabling engineers and property managers to adjust capacity, ALF, WACC, currency, and electricity rates interactively in the browser.
 
-### 7.2. Public Repository and Companion Excel Model Details
+### 7.2. Recommended Commercial Lease Language
 
-The accompanying open-access Excel model (`Generic_Chiller_Economic_Model.xlsx`) is structured across 5 interconnected sheets, providing direct reproducibility for all equations presented in this paper:
-* **`01_Assumptions`:** Central plant nameplate tonnage, redundancy factors ($N+1$), base utility power and water rates, and global project assumptions.
-* **`02_CAPEX_Amortization`:** Granular asset category registry (Chillers, Cooling Towers, Pumping Station, Hydronic Distribution Risers, MCC/Electrical Switchgear, BMS Controls, and BTU sub-meters) executing automatic Capital Recovery Factor ($\text{CRF}$) amortizations.
-* **`03_OPEX_Structure`:** Rigorous separation between fixed maintenance service level agreements (SLAs), operational personnel, and variable utility power/chemical expenses.
-* **`04_Load_Profile_ALF`:** The verified 12-month engineering schedule derived in Section 2.2, linking calendar days, operating hours, and weather bins to calculate actual delivered energy and plant ALF.
-* **`05_Tariff_Dashboard`:** Comparative decision matrix displaying the Two-Part Tariff ($CC$ and $VC$) alongside the Single Flat All-In Rate ($T_{\text{flat}}$), equipped with dynamic break-even validation radars and electricity escalation sensitivity sliders.
-
-### 7.3. Recommended Lease Language
-
-To avoid legal disputes, commercial lease agreements should adopt standardized tariff clauses reflecting thermodynamic realities:
-> *"Cooling service shall be billed under a decoupled Two-Part Tariff comprising: (a) a Fixed Monthly Capacity Charge reflecting tenant contracted connected tonnage, and (b) a Volumetric Consumption Charge per metered kWh-thermal, indexed dynamically to verified municipal electricity utility tariff changes via the thermodynamic pass-through coefficient $\xi_{\text{elec}} = K_{\text{plant}}/3.51685$."*
+To eliminate billing ambiguity and contractual disputes, multi-tenant lease agreements should adopt standardized tariff clauses anchored in thermodynamic principles:
+> *"Cooling service shall be billed under a decoupled Two-Part Tariff comprising: (a) a Fixed Monthly Capacity Charge per contracted ton of refrigeration recovering verified plant capital amortization and fixed maintenance overhead, and (b) a Volumetric Consumption Charge per metered kWh-thermal, indexed dynamically to verified municipal electricity utility tariff revisions via the thermodynamic pass-through coefficient $\xi_{\text{elec}} = K_{\text{plant, seasonal}} / 3.5168528$."*
 
 ---
 
 ## 8. Data, Model, and Code Availability
 
-To uphold the highest standards of scientific reproducibility and open-access engineering:
-* **GitHub Repository:** The complete computational framework, source scripts, and companion spreadsheet templates are publicly accessible at:  
-  `https://github.com/wabdelgilil/open-thermal-tariff`
-* **Interactive Web Calculator (GitHub Pages):** A live, multi-currency client-side simulator is accessible at:  
-  `https://wabdelgilil.github.io/open-thermal-tariff/`
-* **Interactive Spreadsheet Download:** The direct companion calculation workbook (`Generic_Chiller_Economic_Model.xlsx`) can be downloaded directly from the repository's `templates/` directory.
+To uphold scientific reproducibility and open engineering standards:
+* **GitHub Public Repository:** https://github.com/wabdelgilil/open-thermal-tariff
+* **Interactive Web Calculator (GitHub Pages):** https://wabdelgilil.github.io/open-thermal-tariff/
+* **Companion Multi-Currency Spreadsheet:** `templates/Generic_Chiller_Economic_Model.xlsx` (available directly in the repository)
+* **Licensing:** Source code and templates are released under the **MIT License**; this whitepaper is released under **Creative Commons Attribution 4.0 International (CC BY 4.0)**.
 
 ---
 
 ## 9. Conclusion
 
-The widespread economic disputes characterizing multi-tenant chilled water cooling are rooted in analytical flaws rather than intrinsic thermodynamic inefficiencies. By dissecting the **Denominator Fallacy**, modeling **Ambient Efficiency Degradation**, and establishing the **Dynamic Electricity Pass-Through Indexation**, this paper establishes that:
-1. Dividing capital amortization and fixed plant overhead by theoretical 100% capacity artificially suppresses cooling tariffs by 40% to 60%, inevitably inflicting severe financial deficits on building operators.
-2. Incorporating realistic Annual Load Factors (20% to 32%) via discrete monthly engineering schedules and accounting for balance-of-plant auxiliary consumption (15% to 30% above compressor load) is mandatory for financial viability and engineering sustainability.
-3. Closed-form dynamic electricity tariff indexation ($\xi_{\text{elec}}$) guarantees perfect mathematical cost neutrality, permanently resolving contract disputes arising from utility rate hikes.
-4. The decoupled Two-Part Tariff architecture represents the most equitable, transparent, and economically robust mechanism for multi-tenant cooling cost allocation.
-
-By publishing this framework under an open-access standard with companion computational models, we aim to elevate industry practice, foster contractual transparency, and ensure the long-term operational integrity of centralized cooling infrastructure.
+The widespread economic disputes characterizing multi-tenant chilled water cooling are rooted in analytical defects rather than intrinsic thermodynamic inefficiencies. By dissecting the **Denominator Fallacy**, modeling **Seasonal & Auxiliary Plant Specific Power**, and establishing **Closed-Form Dynamic Electricity Pass-Through Indexation**, this paper demonstrates that:
+1. Dividing capital amortization and fixed plant overhead by theoretical 100% capacity artificially suppresses cooling tariffs by 40% to 61%, inevitably inflicting severe operational cash deficits on building operators.
+2. Incorporating realistic Annual Load Factors (20% to 32%) via discrete 12-month engineering schedules and accounting for balance-of-plant auxiliary consumption (15% to 30% above compressor power) is mandatory for asset solvency and long-term maintenance integrity.
+3. Closed-form dynamic electricity tariff indexation ($\xi_{\text{elec}} = K_{\text{plant, seasonal}}/3.5168528$) guarantees exact mathematical cost neutrality ($\partial R / \partial P - \partial C / \partial P \equiv 0.00$), permanently eliminating contract disputes triggered by utility rate escalations.
+4. The decoupled Two-Part Tariff architecture provides the most equitable, transparent, and financially resilient framework for multi-tenant central cooling allocation.
 
 ---
 
