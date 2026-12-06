@@ -16,6 +16,7 @@ keywords:
   - building-energy-modeling
   - hvac
 license: MIT
+doi: "10.5281/zenodo.24887785"
 repository-code: "https://github.com/wabdelgilil/open-thermal-tariff"
 url: "https://wabdelgilil.github.io/open-thermal-tariff/"
 version: "1.0.0"

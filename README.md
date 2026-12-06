@@ -3,6 +3,7 @@
 > **An Open-Source Thermodynamic-Economic Allocation Framework for Centralized Chiller Plant Operations in Multi-Tenant Commercial Buildings**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24887785.svg)](https://doi.org/10.5281/zenodo.24887785)
 [![GitHub Pages](https://img.shields.io/badge/Live-Interactive_Web_App-teal)](https://wabdelgilil.github.io/open-thermal-tariff/)
 
 ---
@@ -90,9 +91,10 @@ If you utilize this framework or companion models in your facility management mo
 @techreport{abdelgilil2026open_thermal_tariff,
   author      = {Wael Abdelgilil},
   title       = {A Thermodynamic-Economic Allocation Framework for Centralized Chiller Plant Operations in Multi-Tenant Commercial Buildings: Mitigating the Denominator Fallacy},
-  institution = {Open-Access Engineering Research Archive},
+  institution = {Zenodo Open Research Archive},
   year        = {2026},
-  url         = {https://github.com/wabdelgilil/open-thermal-tariff}
+  doi         = {10.5281/zenodo.24887785},
+  url         = {https://doi.org/10.5281/zenodo.24887785}
 }
 ```
 

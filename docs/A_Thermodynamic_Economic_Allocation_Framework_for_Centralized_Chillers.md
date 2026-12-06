@@ -1,6 +1,7 @@
 # A Thermodynamic-Economic Allocation Framework for Centralized Chiller Plant Operations in Multi-Tenant Commercial Buildings: Mitigating the Denominator Fallacy
 
 **Author:** Wael Abdelgilil (Facilities & Energy Systems Engineering)  
+**DOI:** https://doi.org/10.5281/zenodo.24887785 (Version v1.0.0: `10.5281/zenodo.24887786`)  
 **Repository:** https://github.com/wabdelgilil/open-thermal-tariff  
 **Interactive Calculator:** https://wabdelgilil.github.io/open-thermal-tariff/  
 **Classification:** Building Energy Economics | District Energy | HVAC Systems  
@@ -401,6 +402,7 @@ To eliminate billing ambiguity and contractual disputes, multi-tenant lease agre
 ## 8. Data, Model, and Code Availability
 
 To uphold scientific reproducibility and open engineering standards:
+* **Permanent Archive (Zenodo DOI):** https://doi.org/10.5281/zenodo.24887785 (Release `v1.0.0`: https://doi.org/10.5281/zenodo.24887786)
 * **GitHub Public Repository:** https://github.com/wabdelgilil/open-thermal-tariff
 * **Interactive Web Calculator (GitHub Pages):** https://wabdelgilil.github.io/open-thermal-tariff/
 * **Companion Multi-Currency Spreadsheet:** `templates/Generic_Chiller_Economic_Model.xlsx` (available directly in the repository)
