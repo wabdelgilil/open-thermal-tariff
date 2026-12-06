@@ -5,6 +5,7 @@ title: "OpenThermalTariff: A Thermodynamic-Economic Allocation Framework for Cen
 authors:
   - family-names: "Abdelgilil"
     given-names: "Wael"
+    orcid: "https://orcid.org/0009-0000-7473-9877"
 abstract: "An open-source thermodynamic-economic allocation framework for centralized chilled water plants serving multi-tenant commercial buildings. The framework mitigates the Denominator Fallacy through a discrete 12-month engineering Annual Load Factor (ALF) schedule, seasonal ambient-degraded compressor efficiency modeling with a balance-of-plant auxiliary power multiplier, a decoupled multi-lifespan Two-Part Tariff architecture, and a closed-form electricity tariff pass-through indexation coefficient guaranteeing zero financial variance under utility rate escalations."
 keywords:
   - district-cooling

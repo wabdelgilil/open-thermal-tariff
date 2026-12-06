@@ -5,6 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Paper DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24888287.svg)](https://doi.org/10.5281/zenodo.24888287)
 [![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24887785.svg)](https://doi.org/10.5281/zenodo.24887785)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0000--7473--9877-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0000-7473-9877)
 [![GitHub Pages](https://img.shields.io/badge/Live-Interactive_Web_App-teal)](https://wabdelgilil.github.io/open-thermal-tariff/)
 
 ---
